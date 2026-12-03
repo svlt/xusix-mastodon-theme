@@ -1,7 +1,10 @@
 // This file contains more significant changes to the overall design of Mastodon, to match my preferences.
 
 .status-card {
-  // Un-expand the status cards
+  // Un-expand the status cards. In 5.0 .expanded is a column with a
+  // full-width image; the theme keeps the old horizontal card instead.
+  // Upstream and theme selectors here have equal specificity, so the
+  // theme wins by loading after `application`.
   &.expanded {
     flex-direction: row;
     .status-card__image {
@@ -24,12 +27,22 @@
   &:hover .status-card__image {
     opacity: 1;
   }
+}
 
-  // Don't make the whole thing red on hover
-  .status &:hover {
-    .status-card__host,
-    .status-card__description {
-      color: var(--color-text-secondary);
-    }
+// Don't make the whole thing red on hover. Upstream 5.0 colours the
+// title, host, author and description brand-red on hover, via both
+// `a.status-card:hover …` and `.status-card a:hover …`. Override both
+// (plus the old `.status .status-card:hover` form, which still matches
+// cards rendered inside a status) and keep them secondary instead.
+// The title/author were added here because upstream now colours them
+// too — overriding only host/description left the card half-red.
+a.status-card:hover,
+.status-card a:hover,
+.status .status-card:hover {
+  .status-card__title,
+  .status-card__host,
+  .status-card__author,
+  .status-card__description {
+    color: var(--color-text-secondary);
   }
 }

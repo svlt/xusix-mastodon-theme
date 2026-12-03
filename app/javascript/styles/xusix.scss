@@ -7,9 +7,71 @@
 @use 'xusix/diff';
 @use 'xusix/redesign';
 
-// Shared by the base dark scheme below and by .navigation-panel further down,
-// which stays pinned to these values in every scheme — see the comment there.
+// Xusix theme for Mastodon 5.0.
+//
+// Mastodon 5.0's token system is two layers, both defined in
+// app/javascript/styles/mastodon/tokens/ (see
+// docs.joinmastodon.org/dev/frontend/design-tokens/):
+//
+//   1. Base tokens (--base-color-bg, --base-color-fg, --base-color-fg-accent,
+//      --base-color-bg-accent, --base-color-danger, ...), one set per
+//      accent colour (indigo, lime, pink, orange, cyan) per scheme.
+//   2. Semantic tokens (--color-text-primary, --color-bg-primary, ...) which
+//      are mostly `var(--base-color-*)` references, so they follow whatever
+//      the base tokens are set to at computed-value time.
+//
+// The old (4.x) theme overrode the semantic tokens directly. That still
+// works for the tokens it sets — this file loads after `application`, so on
+// equal specificity its declarations win — but anything it did *not* set
+// (notably --color-bg-desktop, --color-bg-highlight and
+// --color-border-column, all new in 5.0) kept resolving to upstream's indigo
+// base tokens. So this theme now overrides the base tokens first, with the
+// Xusix red as its accent, and only overrides semantic tokens where the
+// derived value is not the one the theme wants (solid secondary surfaces,
+// the Cubik status colours, white text on the darker red error fill, ...).
+//
+// The theme deliberately declares no accent colours in config/themes.yml,
+// so Mastodon does not set data-theme-color when this theme is selected and
+// upstream's [data-theme-color='lime'|'pink'|...] base overrides never
+// fire. The [data-theme-color] selectors below are belt-and-braces only:
+// if a theme colour ever is set, the red base tokens still win on equal
+// specificity by source order.
+
+// Dark scheme — base tokens. Brand text and brand fills both use the
+// highlight red, as in 4.x; the desktop surround is the secondary surface
+// colour, so the sidebar reads as dark red against the black timeline.
+@mixin dark-base-tokens {
+  --base-color-bg: #000;
+  --base-color-bg-desktop: #{$xusix-900};
+  --base-color-fg: #{$xusix-secondary-color};
+  --base-color-fg-on-accent: #fff;
+  --base-color-fg-accent: #{$xusix-highlight-color};
+  --base-color-bg-accent: #{$xusix-highlight-color};
+  --base-color-danger: #{$cubik-red};
+  --base-highlight-strength: 8%;
+}
+
+// Light scheme — base tokens. Brand *text* uses the darker $xusix-700
+// (readable on white); brand *fills* use the lighter highlight colour
+// (white text on it), mirroring the old semantic-token split. The desktop
+// surround is the near-white $xusix-50 tint.
+@mixin light-base-tokens {
+  --base-color-bg: #fff;
+  --base-color-bg-desktop: #{$xusix-50};
+  --base-color-fg: #{$xusix-light-primary-color};
+  --base-color-fg-on-accent: #fff;
+  --base-color-fg-accent: #{$xusix-700};
+  --base-color-bg-accent: #{$xusix-light-highlight-color};
+  --base-color-danger: #{$cubik-red-dark};
+  --base-highlight-strength: 8%;
+}
+
+// Shared by the dark scheme below. (There is no light equivalent: the
+// light scheme's chrome follows its own tokens in 5.0 — see the note at the
+// bottom of this file about .navigation-panel.)
 @mixin dark-content-tokens {
+  @include dark-base-tokens;
+
   --color-text-primary: #{$xusix-primary-color};
   --color-text-secondary: #{$xusix-secondary-color};
   --color-text-tertiary: #{$xusix-500};
@@ -47,10 +109,14 @@
 // Xusix theme - override upstream design tokens for the dark scheme.
 //
 // These tokens drive content surfaces (timeline, compose form, modals, etc).
-// The app chrome (buttons, tab bar, column header, base page background) is
-// intentionally scheme-invariant and always dark — see xusix/diff.scss.
+// The buttons are intentionally scheme-invariant and always dark — see
+// xusix/diff.scss. The page background and tab bar are NOT: they are
+// surfaces that transparent 5.0 chrome sits on, so they follow the
+// scheme in diff.scss.
 [data-color-scheme='dark'],
-html:not([data-color-scheme]) {
+[data-color-scheme='dark'][data-theme-color],
+html:not([data-color-scheme]),
+html:not([data-color-scheme])[data-theme-color] {
   @include dark-content-tokens;
 }
 
@@ -60,7 +126,10 @@ html:not([data-color-scheme]) {
 // end and soft surfaces move to $xusix-50/100, since the reds tuned to pop on
 // black fall below 4.5:1 on white. Every text token here clears 4.5:1 against
 // the surface it's designed for.
-[data-color-scheme='light'] {
+[data-color-scheme='light'],
+[data-color-scheme='light'][data-theme-color] {
+  @include light-base-tokens;
+
   --color-text-primary: #{$xusix-light-primary-color};
   --color-text-secondary: #{$xusix-light-secondary-color};
   --color-text-tertiary: #{$xusix-600};
@@ -98,10 +167,20 @@ html:not([data-color-scheme]) {
 
 // Upstream's high contrast overrides are more specific than the blocks above,
 // so they would otherwise drag the brand tokens back to Mastodon indigo.
+// That includes the base tokens: in 5.0 upstream's high-contrast base
+// overrides change --base-color-bg-accent (to indigo-100 in dark, for
+// example), so the red accent has to be re-asserted here too, on the same
+// selectors upstream uses.
 [data-color-scheme='dark'][data-contrast='high'],
+[data-color-scheme='dark'][data-contrast='high'][data-theme-color],
 [data-contrast='high'] [data-color-scheme='dark'],
 html:not([data-color-scheme])[data-contrast='high'],
+html:not([data-color-scheme])[data-contrast='high'][data-theme-color],
 [data-contrast='high'] html:not([data-color-scheme]) {
+  // Light red fills need dark text on them, unlike the main dark scheme.
+  --base-color-fg-on-accent: #000;
+  --base-color-fg-accent: #{$xusix-200};
+  --base-color-bg-accent: #{$xusix-200};
   --color-text-primary: #{$xusix-secondary-color};
   --color-text-brand: #{$xusix-200};
   --color-bg-error-base: #{$cubik-red};
@@ -109,7 +188,10 @@ html:not([data-color-scheme])[data-contrast='high'],
 }
 
 [data-color-scheme='light'][data-contrast='high'],
+[data-color-scheme='light'][data-contrast='high'][data-theme-color],
 [data-contrast='high'] [data-color-scheme='light'] {
+  --base-color-fg-accent: #{$xusix-800};
+  --base-color-bg-accent: #{$xusix-800};
   --color-text-primary: #000;
   --color-text-secondary: #{$xusix-light-primary-color};
   --color-text-tertiary: #{$xusix-700};
@@ -118,16 +200,44 @@ html:not([data-color-scheme])[data-contrast='high'],
   --color-border-primary: #{$xusix-200};
 }
 
-// .navigation-panel (the left sidebar: profile row, Home/Notifications/etc.
-// links, search, trends) declares no background of its own — it sits
-// directly on #mastodon's always-dark chrome gradient (xusix/diff.scss). Its
-// content tokens have to stay pinned to the dark values in every scheme, or
-// the light scheme's dark ink text renders on that dark backdrop and
-// disappears. This also covers .navigation-panel .navigation-bar, the
-// profile row at the top of the panel, through normal token inheritance —
-// the compose form's own .navigation-bar (the "replying to" indicator) lives
-// outside .navigation-panel and is unaffected, so it keeps following the
-// scheme like the rest of the compose form.
-.navigation-panel {
-  @include dark-content-tokens;
-}
+// Note: the 4.x theme pinned .navigation-panel to the dark content tokens
+// in every scheme, because in 4.x that sidebar had no background of its own
+// and sat directly on the always-dark chrome gradient. That rule is gone
+// in 5.0, deliberately, not by oversight:
+//
+// - There is no global .navigation-panel class any more. The 5.0
+//   navigation panel is a CSS Module
+//   (app/javascript/mastodon/features/navigation_panel/*.module.scss),
+//   as is the column header, so a global theme stylesheet cannot target
+//   them by class name.
+// - Only the panel's sticky header and its flex:1 footer paint a
+//   background (--navigation-background-color, i.e.
+//   var(--color-bg-desktop), so they follow the scheme via the base
+//   tokens above: dark red in dark, $xusix-50 in light). The panel's
+//   middle <ul> list has NO background — the module's .root only
+//   *defines* --navigation-background-color, it never paints it — so
+//   the list sits directly on the page background. That is why the page
+//   background in xusix/diff.scss is a solid per scheme, equal to
+//   --color-bg-desktop ($xusix-900 in dark mode, $xusix-50 in light),
+//   instead of the always-dark gradient the 4.x theme used — and
+//   instead of the scheme-aware gradient the fd96933 fix tried first.
+//   The earlier version of this note claimed the panel covered the
+//   gradient; the deployed screenshot proved it does not, and light
+//   mode was dark-on-dark until the gradient was fixed. The gradient
+//   fix then left the sidebar in bands (near-white header/footer on
+//   solid $xusix-50, pinker middle on the $xusix-100 -> $xusix-50
+//   gradient), because a gradient can never match the solid token
+//   backgrounds the panel paints. Only a solid equal to the token
+//   makes the panel read as one surface, in both the logged-in panel
+//   and the logged-out public sidebar (same component, different
+//   branch in features/navigation_panel/index.tsx).
+//
+// The scheme-invariant dark chrome survives where 5.0 still has global
+// selectors for it: the buttons. The page background and the
+// tab bar are scheme-aware now (see xusix/diff.scss): both are surfaces
+// that transparent 5.0 chrome sits on in light mode. A theme that wants
+// a dark sidebar in light mode as well would need a flavour (custom
+// JS/CSS Modules), not a skin — the nav text colour comes from the
+// same scheme-wide --color-text-* tokens as the timeline, so there is
+// no way for a plain SCSS theme to give the nav light text while the
+// timeline keeps dark text.

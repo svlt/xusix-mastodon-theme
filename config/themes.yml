@@ -1,4 +1,21 @@
-default: styles/application.scss
-contrast: styles/contrast.scss
-mastodon-light: styles/mastodon-light.scss
-xusix: styles/xusix.scss
+# Mastodon 5.0 theme entries.
+#
+# `default` is upstream's entry, copied from Mastodon 5.0.0's
+# config/themes.yml. `xusix` is this theme.
+#
+# xusix deliberately declares no `colors:` list. In 5.0, a theme's colours
+# list is what makes Mastodon set data-theme-color (and offer the accent
+# picker); with no list, data-theme-color stays absent and the red base
+# tokens in styles/xusix.scss are the only accent. If a colours list were
+# added here, upstream's [data-theme-color='…'] base overrides would
+# compete with the theme's own base tokens.
+default:
+  path: styles/application.scss
+  colors:
+    - indigo
+    - lime
+    - pink
+    - orange
+    - cyan
+xusix:
+  path: styles/xusix.scss

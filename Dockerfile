@@ -61,9 +61,7 @@ RUN \
   echo "**** add xusix theme ****" && \
   cp -r /theme/javascript/. /app/www/app/javascript/ && \
   cp -r /theme/public/. /app/www/public/ && \
-  echo 'xusix: styles/xusix.scss' >> /app/www/config/themes.yml && \
-  # Temporary workaround for old alpha color SCSS
-  find /app/www/app/javascript/ -name "*.scss" -type f -exec sed -E -i 's/rgba\((.*),\s*(0\.[0-9]*)\);/color.change(\1, $alpha: \2);/g' {} + && \
+  printf 'xusix:\n  path: styles/xusix.scss\n' >> /app/www/config/themes.yml && \
   cd /app/www && \
   bundle config set --local deployment 'true' && \
   bundle config set --local without 'development test exclude' && \

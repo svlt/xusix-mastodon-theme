@@ -37,9 +37,10 @@ $xusix-secondary-color: oklch(0.9249 0 0);
 $xusix-highlight-color: oklch(0.5711 0.22679 30.96);
 
 // Xusix Mastodon UI colors, light scheme. Used for content surfaces only
-// (timeline, compose form, modals, etc.) — the app chrome (buttons, tab bar,
-// column header, base page background) stays on the dark scheme's colors in
-// diff.scss regardless of which color scheme is active. The neutrals carry a
+// (timeline, compose form, modals, etc.) — the buttons stay on the dark
+// scheme's gradient in diff.scss regardless of which color scheme is
+// active, but the page background and tab bar follow the scheme there.
+// The neutrals carry a
 // trace of the brand hue so they sit alongside the reds without reading as
 // cold grey.
 $xusix-light-primary-color: oklch(0.2955 0.014 30.96);
